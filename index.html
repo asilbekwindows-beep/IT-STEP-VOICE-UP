@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT STEP — Maxsudov Asilbek</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00fff9;
+    --magenta: #ff00c8;
+    --yellow: #ffe600;
+    --dark: #050510;
+    --darker: #020208;
+    --card-bg: rgba(0,255,249,0.04);
+    --card-border: rgba(0,255,249,0.18);
+    --text: #c8e8ff;
+    --glow-cyan: 0 0 20px #00fff9, 0 0 60px rgba(0,255,249,0.3);
+    --glow-magenta: 0 0 20px #ff00c8, 0 0 60px rgba(255,0,200,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* === SCANLINE OVERLAY === */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* === GRID BG === */
+  .grid-bg {
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,255,249,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,249,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* === NAV === */
+  nav {
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 60px;
+    height:70px;
+    background: rgba(5,5,16,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,255,249,0.2);
+  }
+
+  .nav-logo {
+    font-family:'Orbitron', monospace;
+    font-size:22px;
+    font-weight:900;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    letter-spacing:4px;
+  }
+
+  .nav-logo span { color: var(--magenta); text-shadow: var(--glow-magenta); }
+
+  .nav-links { display:flex; gap:36px; list-style:none; }
+  .nav-links a {
+    font-family:'Share Tech Mono', monospace;
+    font-size:13px;
+    color: rgba(200,232,255,0.7);
+    text-decoration:none;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    transition: color .3s, text-shadow .3s;
+  }
+  .nav-links a:hover { color: var(--cyan); text-shadow: var(--glow-cyan); }
+
+  /* === HERO === */
+  .hero {
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:120px 40px 80px;
+    z-index:1;
+    overflow:hidden;
+  }
+
+  .hero-glitch {
+    position:absolute;
+    inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,255,249,0.07) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .hero-tag {
+    font-family:'Share Tech Mono', monospace;
+    font-size:13px;
+    color: var(--magenta);
+    text-shadow: var(--glow-magenta);
+    letter-spacing:6px;
+    text-transform:uppercase;
+    margin-bottom:24px;
+    animation: fadeUp 1s ease both;
+  }
+
+  .hero-title {
+    font-family:'Orbitron', monospace;
+    font-size: clamp(52px, 9vw, 110px);
+    font-weight:900;
+    line-height:0.95;
+    letter-spacing:-2px;
+    animation: fadeUp 1s .15s ease both;
+  }
+
+  .hero-title .line1 {
+    display:block;
+    color: var(--cyan);
+    text-shadow: 0 0 40px #00fff9, 0 0 100px rgba(0,255,249,0.4);
+  }
+
+  .hero-title .line2 {
+    display:block;
+    color: #fff;
+    position:relative;
+  }
+
+  .hero-title .line2::after {
+    content:'STEP';
+    position:absolute;
+    left:0; top:0;
+    color: var(--magenta);
+    text-shadow: var(--glow-magenta);
+    clip-path: polygon(0 45%, 100% 45%, 100% 55%, 0 55%);
+    animation: glitch 3s infinite;
+  }
+
+  .hero-sub {
+    font-size:20px;
+    font-weight:300;
+    color: rgba(200,232,255,0.65);
+    max-width:680px;
+    line-height:1.7;
+    margin:32px auto 0;
+    letter-spacing:1px;
+    animation: fadeUp 1s .3s ease both;
+  }
+
+  .hero-author {
+    margin-top:48px;
+    display:inline-flex;
+    align-items:center;
+    gap:16px;
+    padding:14px 32px;
+    border:1px solid var(--cyan);
+    box-shadow: var(--glow-cyan), inset 0 0 30px rgba(0,255,249,0.05);
+    font-family:'Orbitron', monospace;
+    font-size:14px;
+    letter-spacing:3px;
+    color: var(--cyan);
+    animation: fadeUp 1s .45s ease both;
+  }
+
+  .hero-author .dot { width:8px; height:8px; background:var(--magenta); border-radius:50%; box-shadow: var(--glow-magenta); animation: pulse 1.5s infinite; }
+
+  .scroll-hint {
+    position:absolute;
+    bottom:40px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    opacity:0.5;
+    animation: bounce 2s infinite;
+  }
+  .scroll-hint span { font-family:'Share Tech Mono'; font-size:11px; letter-spacing:3px; color:var(--cyan); }
+  .scroll-hint::after { content:''; width:1px; height:40px; background: linear-gradient(var(--cyan), transparent); }
+
+  /* === SECTIONS === */
+  section { position:relative; z-index:1; padding:100px 60px; }
+
+  .section-label {
+    font-family:'Share Tech Mono', monospace;
+    font-size:12px;
+    letter-spacing:6px;
+    color: var(--magenta);
+    text-transform:uppercase;
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .section-label::before { content:'//'; color:rgba(255,0,200,0.4); }
+
+  .section-title {
+    font-family:'Orbitron', monospace;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight:700;
+    color:#fff;
+    line-height:1.1;
+    margin-bottom:60px;
+  }
+  .section-title em { color: var(--cyan); font-style:normal; text-shadow: var(--glow-cyan); }
+
+  /* === MISSION === */
+  .mission-grid {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:40px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .mission-card {
+    padding:40px;
+    border:1px solid var(--card-border);
+    background: var(--card-bg);
+    position:relative;
+    overflow:hidden;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .mission-card:hover {
+    border-color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+  .mission-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, var(--magenta), var(--cyan));
+  }
+  .mission-card .icon {
+    font-size:36px;
+    margin-bottom:20px;
+    display:block;
+  }
+  .mission-card h3 {
+    font-family:'Orbitron', monospace;
+    font-size:16px;
+    color: var(--cyan);
+    margin-bottom:14px;
+    letter-spacing:2px;
+  }
+  .mission-card p { font-size:16px; line-height:1.7; color:rgba(200,232,255,0.75); }
+
+  /* === IDEAS SECTION === */
+  .ideas-section { background: rgba(0,0,0,0.3); }
+
+  .ideas-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap:24px;
+    max-width:1300px;
+    margin:0 auto;
+  }
+
+  .idea-card {
+    padding:28px;
+    border:1px solid rgba(0,255,249,0.12);
+    background: rgba(0,255,249,0.03);
+    position:relative;
+    overflow:hidden;
+    transition: all .3s;
+    cursor:default;
+  }
+  .idea-card:hover {
+    border-color: var(--magenta);
+    box-shadow: 0 0 30px rgba(255,0,200,0.2);
+    transform: translateY(-4px);
+  }
+  .idea-card:nth-child(3n) { border-color: rgba(255,230,0,0.15); }
+  .idea-card:nth-child(3n):hover { border-color: var(--yellow); box-shadow: 0 0 30px rgba(255,230,0,0.2); }
+
+  .idea-num {
+    font-family:'Share Tech Mono', monospace;
+    font-size:11px;
+    color: var(--magenta);
+    letter-spacing:3px;
+    margin-bottom:12px;
+  }
+  .idea-card h3 {
+    font-family:'Orbitron', monospace;
+    font-size:14px;
+    color:#fff;
+    margin-bottom:10px;
+    letter-spacing:1px;
+  }
+  .idea-card p { font-size:14px; color:rgba(200,232,255,0.6); line-height:1.6; }
+  .idea-tag {
+    display:inline-block;
+    margin-top:14px;
+    padding:4px 12px;
+    font-family:'Share Tech Mono', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    border:1px solid rgba(0,255,249,0.25);
+    color: var(--cyan);
+    text-transform:uppercase;
+  }
+
+  /* === JUDGES === */
+  .judges-grid {
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:28px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .judge-card {
+    padding:32px 24px;
+    border:1px solid rgba(0,255,249,0.15);
+    background: var(--card-bg);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    transition: all .3s;
+  }
+  .judge-card:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+  .judge-card::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity:0;
+    transition: opacity .3s;
+  }
+  .judge-card:hover::after { opacity:1; }
+
+  .judge-avatar {
+    width:70px; height:70px;
+    border-radius:0;
+    margin:0 auto 18px;
+    background: linear-gradient(135deg, var(--cyan), var(--magenta));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Orbitron', monospace;
+    font-size:22px;
+    font-weight:900;
+    color: var(--dark);
+    position:relative;
+  }
+  .judge-avatar::before {
+    content:'';
+    position:absolute;
+    inset:-3px;
+    border:1px solid var(--cyan);
+    opacity:0.4;
+  }
+
+  .judge-card h3 { font-family:'Orbitron', monospace; font-size:13px; color:#fff; margin-bottom:8px; letter-spacing:2px; }
+  .judge-card .role { font-family:'Share Tech Mono'; font-size:11px; color:var(--cyan); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .judge-card p { font-size:13px; color:rgba(200,232,255,0.55); line-height:1.5; }
+
+  /* === HOW IT WORKS === */
+  .steps {
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    max-width:800px;
+    margin:0 auto;
+  }
+
+  .step {
+    display:grid;
+    grid-template-columns:80px 1fr;
+    gap:32px;
+    position:relative;
+    padding-bottom:48px;
+  }
+  .step:last-child { padding-bottom:0; }
+  .step:not(:last-child)::before {
+    content:'';
+    position:absolute;
+    left:39px;
+    top:70px;
+    bottom:0;
+    width:1px;
+    background: linear-gradient(var(--cyan), transparent);
+  }
+
+  .step-num {
+    width:70px; height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--cyan);
+    box-shadow: var(--glow-cyan);
+    font-family:'Orbitron', monospace;
+    font-size:20px;
+    font-weight:900;
+    color: var(--cyan);
+    flex-shrink:0;
+  }
+
+  .step-content h3 { font-family:'Orbitron', monospace; font-size:18px; color:#fff; margin-bottom:10px; padding-top:18px; }
+  .step-content p { font-size:16px; color:rgba(200,232,255,0.65); line-height:1.7; }
+
+  /* === CTA === */
+  .cta-section {
+    text-align:center;
+    padding:120px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-section::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(255,0,200,0.07) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .cta-section h2 {
+    font-family:'Orbitron', monospace;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight:900;
+    color:#fff;
+    margin-bottom:24px;
+    line-height:1.1;
+  }
+  .cta-section h2 span { color: var(--magenta); text-shadow: var(--glow-magenta); }
+
+  .cta-section p { font-size:18px; color:rgba(200,232,255,0.65); max-width:600px; margin:0 auto 48px; line-height:1.7; }
+
+  .btn-primary {
+    display:inline-block;
+    padding:18px 60px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    font-family:'Orbitron', monospace;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:4px;
+    color: var(--dark);
+    text-transform:uppercase;
+    text-decoration:none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all .3s;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(0,255,249,0.4), 0 0 80px rgba(255,0,200,0.2);
+  }
+
+  /* === FOOTER === */
+  footer {
+    border-top:1px solid rgba(0,255,249,0.15);
+    padding:48px 60px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+    z-index:1;
+  }
+  .footer-logo { font-family:'Orbitron'; font-size:18px; font-weight:900; color:var(--cyan); text-shadow:var(--glow-cyan); letter-spacing:4px; }
+  .footer-logo span { color:var(--magenta); }
+  .footer-copy { font-family:'Share Tech Mono'; font-size:12px; color:rgba(200,232,255,0.4); letter-spacing:2px; }
+
+  /* === FLOATING PARTICLES === */
+  .particle {
+    position:fixed;
+    width:2px; height:2px;
+    background:var(--cyan);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:0;
+    opacity:0.4;
+    animation: floatParticle linear infinite;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  @keyframes glitch {
+    0%,90%,100% { clip-path: polygon(0 45%,100% 45%,100% 55%,0 55%); transform: translateX(0); }
+    92%  { clip-path: polygon(0 20%,100% 20%,100% 30%,0 30%); transform: translateX(-4px); }
+    94%  { clip-path: polygon(0 65%,100% 65%,100% 75%,0 75%); transform: translateX(4px); }
+    96%  { clip-path: polygon(0 45%,100% 45%,100% 55%,0 55%); transform: translateX(-2px); }
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(1.6); }
+  }
+
+  @keyframes bounce {
+    0%,100% { transform:translateX(-50%) translateY(0); }
+    50% { transform:translateX(-50%) translateY(10px); }
+  }
+
+  @keyframes floatParticle {
+    from { transform:translateY(110vh) translateX(0); opacity:0; }
+    10%  { opacity:0.4; }
+    90%  { opacity:0.4; }
+    to   { transform:translateY(-10vh) translateX(var(--dx)); opacity:0; }
+  }
+
+  /* === CORNER DECO === */
+  .corner-tl, .corner-br {
+    position:absolute;
+    width:30px; height:30px;
+    pointer-events:none;
+  }
+  .corner-tl { top:16px; left:16px; border-top:2px solid var(--cyan); border-left:2px solid var(--cyan); }
+  .corner-br { bottom:16px; right:16px; border-bottom:2px solid var(--cyan); border-right:2px solid var(--cyan); }
+
+  @media(max-width:900px) {
+    nav { padding:0 24px; }
+    nav ul { display:none; }
+    section { padding:80px 24px; }
+    .mission-grid { grid-template-columns:1fr; }
+    .judges-grid { grid-template-columns:repeat(2,1fr); }
+    .ideas-grid { grid-template-columns:1fr 1fr; }
+    footer { flex-direction:column; gap:16px; text-align:center; }
+  }
+  @media(max-width:600px) {
+    .judges-grid { grid-template-columns:1fr; }
+    .ideas-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">IT<span>_</span>STEP</div>
+  <ul class="nav-links">
+    <li><a href="#mission">Missiya</a></li>
+    <li><a href="#ideas">G'oyalar</a></li>
+    <li><a href="#judges">Hakamlar</a></li>
+    <li><a href="#how">Jarayon</a></li>
+    <li><a href="#join">Qo'shilish</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-glitch"></div>
+  <div class="corner-tl"></div>
+  <div class="corner-br"></div>
+
+  <p class="hero-tag">// Respublika darajasidagi loyiha platforma //</p>
+
+  <h1 class="hero-title">
+    <span class="line1">IT</span>
+    <span class="line2">STEP</span>
+  </h1>
+
+  <p class="hero-sub">
+    Nogironligi bo'lgan va IT sohasiga qiziqadigan bolalar uchun
+    bilim, qo'llab-quvvatlash va kelajak yaratish platformasi.
+    Har bir qadamda — biz bilan.
+  </p>
+
+  <div class="hero-author">
+    <span class="dot"></span>
+    MUALLIF: MAXSUDOV ASILBEK * VOICE UP
+    <span class="dot"></span>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section id="mission">
+  <p class="section-label">MUAMMO VA YAGONA YECHIM = VOICE UP</p>
+  <h2 class="section-title" style="text-align:center;">Nima uchun <em>IT STEP</em>?</h2>
+
+  <div class="mission-grid">
+    <div class="mission-card">
+      <span class="icon">♿</span>
+      <h3>IMKONIYAT YARATISH</h3>
+      <p>Nogironligi bo'lgan bolalar ham IT sohasida ulkan yutuqlarga erisha oladi. IT STEP — ular uchun maxsus yo'naltirilgan dars va qo'llab-quvvatlash tizimi.</p>
+    </div>
+    <div class="mission-card">
+      <span class="icon">🧠</span>
+      <h3>BILIM VA MENTOR</h3>
+      <p>Maxsudov Asilbek boshchiligida o'quvchilar real loyihalar ustida ishlaydi. Bilim yetmasa — o'rgatamiz, xatolik bo'lsa — tushuntiramiz.</p>
+    </div>
+    <div class="mission-card">
+      <span class="icon">🏆</span>
+      <h3>RESPUBLIKA DARAJASI</h3>
+      <p>Tayyor loyihalarni respublika musabaqalariga olib chiqish uchun to'liq yordam: hujjatlar, taqdimot, ro'yxatdan o'tish — barchasini biz hal qilamiz.</p>
+    </div>
+    <div class="mission-card">
+      <span class="icon">🚀</span>
+      <h3>REAL LOYIHALAR</h3>
+      <p>Faqat nazariya emas — haqiqiy mahsulotlar, ilovalar va tizimlar. O'quvchilar o'z g'oyalarini ishchi loyihaga aylantirishni o'rganadi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IDEAS -->
+<section id="ideas" class="ideas-section">
+  <p class="section-label">LOYIHA G'OYALARI</p>
+  <h2 class="section-title" style="text-align:center;">20 ta <em>Innovatsion Yechimlar = VOICE UP</em></h2>
+
+  <div class="ideas-grid">
+
+    <div class="idea-card">
+      <div class="idea-num">// 01</div>
+      <h3>Braille Tarjimon Ilovasi</h3>
+      <p>Ko'zi ojiz o'quvchilar uchun matnni Braille yozuviga avtomatik tarjima qiluvchi mobil ilova.</p>
+      <span class="idea-tag">Accessibility</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 02</div>
+      <h3>Ishorat Tili AI</h3>
+      <p>Kamera orqali ishorat tilini real vaqtda tanib, matn va ovozga aylantiradigan sun'iy intellekt tizimi.</p>
+      <span class="idea-tag">AI / ML</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 03</div>
+      <h3>Smart Nogironlar Aravasi</h3>
+      <p>Arduino va sensörlar yordamida boshqariladigan, to'siqlardan avtomatik qochadigan aqlli aravacha.</p>
+      <span class="idea-tag">IoT / Robotics</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 04</div>
+      <h3>Ovozli O'quv Platforma</h3>
+      <p>Harakat cheklovi bo'lgan bolalar uchun faqat ovoz buyruqlari bilan boshqariladigan ta'lim platformasi.</p>
+      <span class="idea-tag">EdTech</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 05</div>
+      <h3>Tibbiy Maslahat Chatbot</h3>
+      <p>Uy sharoitida bo'lgan nogironligi bor bemorlar uchun dastlabki tibbiy maslahat beradigan AI chatbot.</p>
+      <span class="idea-tag">HealthTech</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 06</div>
+      <h3>Virtual Rehabilitatsiya</h3>
+      <p>VR texnologiyasi yordamida jismoniy rehabilitatsiya mashqlarini o'yinli tarzda o'tkazish tizimi.</p>
+      <span class="idea-tag">VR / Health</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 07</div>
+      <h3>Ish Topish Platformasi</h3>
+      <p>Nogironligi bo'lgan yoshlar uchun maxsus moslashtirish imkoniyatlari va masofaviy ish o'rinlari bazasi.</p>
+      <span class="idea-tag">Social Impact</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 08</div>
+      <h3>Kuzatish Brasleti</h3>
+      <p>Autizm va boshqa holatlarda bo'lgan bolalar uchun GPS va sog'liq monitoringi birlashtirilgan aqlli braslet.</p>
+      <span class="idea-tag">Wearable IoT</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 09</div>
+      <h3>Ko'z Harakati Interface</h3>
+      <p>Qo'l ishlatishi qiyin bo'lgan foydalanuvchilar uchun ko'z harakati orqali kompyuterni boshqarish dasturi.</p>
+      <span class="idea-tag">HCI</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 10</div>
+      <h3>Psixologik Qo'llab-quvvatlash Bot</h3>
+      <p>Maxsus ehtiyojli bolalar va ularning oila a'zolari uchun 24/7 faol psixologik yordam chatboti.</p>
+      <span class="idea-tag">Mental Health</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 11</div>
+      <h3>Adaptiv O'yin Platformasi</h3>
+      <p>Turli nogironlik turlariga moslashadigan, kognitiv va jismoniy rivojlanishni rag'batlantiradigan o'yinlar majmuasi.</p>
+      <span class="idea-tag">GameDev</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 12</div>
+      <h3>AI Dars Yordamchisi</h3>
+      <p>Har bir o'quvchining o'rganish tezligi va uslubiga moslashadigan shaxsiylashtirilgan AI o'qituvchi.</p>
+      <span class="idea-tag">AI / EdTech</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 13</div>
+      <h3>Tarjimon-Hamroh Ilova</h3>
+      <p>Eshitish qobiliyati cheklangan bolalar uchun yig'ilishlar va darslarda real vaqtli subtitr yaratadigon ilova.</p>
+      <span class="idea-tag">Accessibility</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 14</div>
+      <h3>3D Bosib Chiqarish Protezi</h3>
+      <p>Arzon narxda 3D printer yordamida nogironligi bor bolalar uchun moslashtirilgan protez qismlar loyihasi.</p>
+      <span class="idea-tag">3D / Hardware</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 15</div>
+      <h3>Online Huquq Yordami</h3>
+      <p>Nogironligi bo'lgan fuqarolar uchun davlat imtiyozlari va huquqiy ma'lumotlarni soddalashtirgan platforma.</p>
+      <span class="idea-tag">Civic Tech</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 16</div>
+      <h3>Ovozli Kutubxona</h3>
+      <p>Ko'zi ojizlar uchun o'zbek tilidagi barcha darsliklar va kitoblarni ovozli formatga o'tkazish loyihasi.</p>
+      <span class="idea-tag">Content / Audio</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 17</div>
+      <h3>Ota-onalar Monitoring Tizimi</h3>
+      <p>Maxsus ehtiyojli bolalarning kun tartibini, dorilarini va sog'liqini ota-ona nazorat qilishi uchun dashboard.</p>
+      <span class="idea-tag">FamilyTech</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 18</div>
+      <h3>Inklyuziv Shaharsozlik Xaritasi</h3>
+      <p>Shahar bo'ylab nogironlar uchun qulay yo'llar, panduslar va lift joylashuvini ko'rsatadigan interaktiv xarita.</p>
+      <span class="idea-tag">GIS / Social</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 19</div>
+      <h3>Blokchein Diploma Tizimi</h3>
+      <p>O'quvchilar erishgan sertifikat va diplomlarni soxtalashtirib bo'lmaydigan blokchein tizimida saqlash.</p>
+      <span class="idea-tag">Blockchain</span>
+    </div>
+
+    <div class="idea-card">
+      <div class="idea-num">// 20</div>
+      <h3>Respublika Hamkorlik Portali</h3>
+      <p>Butun O'zbekiston bo'ylab IT sohasiga qiziqadigan maxsus ehtiyojli yoshlarni birlashtiruvchi onlayn platforma.</p>
+      <span class="idea-tag">Community</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- JUDGES -->
+<section id="judges">
+  <p class="section-label">HAKAMLAR HAY'ATI</p>
+  <h2 class="section-title" style="text-align:center;">8 ta <em>Ekspert Tekshiruvchlar = VOICE UP</em></h2>
+
+  <div class="judges-grid">
+
+    <div class="judge-card">
+      <div class="judge-avatar">01</div>
+      <h3>PROF. ALIMOV A.</h3>
+      <div class="role">IT Ta'lim Eksperti</div>
+      <p>Axborot texnologiyalari ta'limi bo'yicha 20+ yillik tajriba</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">02</div>
+      <h3>RAHIMOVA N.</h3>
+      <div class="role">Maxsus Ta'lim Mutaxassisi</div>
+      <p>Inklyuziv ta'lim va maxsus ehtiyojli bolalar bilan ishlash</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">03</div>
+      <h3>YUSUPOV B.</h3>
+      <div class="role">Dasturchi / CTO</div>
+      <p>Respublika IT kompaniyalarining texnik rahbari</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">04</div>
+      <h3>KARIMOVA Z.</h3>
+      <div class="role">Startup Investor</div>
+      <p>Yoshlar loyihalarini moliyalashtirish va korporativ taraqqiyot</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">05</div>
+      <h3>XASANOV M.</h3>
+      <div class="role">Raqamli Transformatsiya</div>
+      <p>Davlat va xususiy sektor raqamlashtirish loyihalari rahbari</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">06</div>
+      <h3>TOSHMATOVA F.</h3>
+      <div class="role">UX / Design Eksperti</div>
+      <p>Foydalanuvchi tajribasi va inklyuziv dizayn mutaxassisi</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">07</div>
+      <h3>NAZAROV S.</h3>
+      <div class="role">AI/ML Olim</div>
+      <p>Sun'iy intellekt tadqiqotchisi, universitetda katta o'qituvchi</p>
+    </div>
+
+    <div class="judge-card">
+      <div class="judge-avatar">08</div>
+      <h3>MIRZAYEVA D.</h3>
+      <div class="role">Ijtimoiy Innovatsiya</div>
+      <p>Jamiyat muammolarini texnologiya orqali hal qilish eksperti</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:rgba(0,0,0,0.25);">
+  <p class="section-label">JARAYON</p>
+  <h2 class="section-title" style="text-align:center;">Qanday <em>Ishlaydi?</em></h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>G'oyani Taqdim Eting</h3>
+        <p>O'quvchi o'z loyiha g'oyasini yoki mavjud loyihasini IT STEP platformasiga yuboradi. Har qanday texnologik g'oya qabul qilinadi.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Baholash va Mentorlik</h3>
+        <p>Maxsudov Asilbek loyihani ko'rib chiqadi, kuchli va zaif tomonlarini tushuntiradi, bilim yetmagan joylarda shaxsiy dars o'tadi.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Loyihani Rivojlantirish</h3>
+        <p>Xatoliklar tuzatiladi, loyiha mukammallashtiriladi. Hujjatlar, taqdimot slaydlari va texnik spesifikatsiya tayyorlanadi.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Respublika Darajasiga Chiqish</h3>
+        <p>Tayyor loyiha respublika musabaqalariga ro'yxatdan o'tkaziladi. Barcha kerakli hujjatlar va taqdimotda IT STEP jamoasi yonida bo'ladi.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h3>G'alaba va Kelajak</h3>
+        <p>Natijadan qat'i nazar, o'quvchi real tajriba va sertifikat oladi. G'oliblar keyingi bosqich — xalqaro loyihalarga yo'naltiriladi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="join" class="cta-section">
+  <h2>E'tiboringiz <span>UCHUN</span> RAHMAT!</h2>
+  <p>
+    Har bir bola — qanday imkoniyatga ega bo'lishidan qat'i nazar —
+    buyuk narsa yaratishi mumkin. IT STEP shu yo'lda sizning birinchi qadamingiz.
+  </p>
+  <button class="btn-primary" onclick="alert('IT STEP loyihasiga xush kelibsiz! Muallif: Maxsudov Asilbek')">
+    VOICE UP - ASILBEK MAXSUDOV
+  </button>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">IT<span>_</span>STEP</div>
+  <div class="footer-copy">© 2026 MAXSUDOV ASILBEK · VOICE UP</div>
+  <div class="footer-logo" style="font-size:12px; color:rgba(0,255,249,0.4);">VERSION 7 </div>
+</footer>
+
+<script>
+  // Floating particles
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const left=Math.random()*100;
+    const dur=8+Math.random()*15;
+    const delay=Math.random()*20;
+    const dx=(Math.random()-0.5)*200;
+    p.style.cssText=`left:${left}vw;bottom:-10px;animation-duration:${dur}s;animation-delay:-${delay}s;--dx:${dx}px;`;
+    if(Math.random()>.5) p.style.background='var(--magenta)';
+    if(Math.random()>.8) p.style.background='var(--yellow)';
+    document.body.appendChild(p);
+  }
+
+  // Scroll reveal
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.opacity='1';
+        e.target.style.transform='translateY(0)';
+      }
+    });
+  },{threshold:0.1});
+
+  document.querySelectorAll('.mission-card,.idea-card,.judge-card,.step').forEach(el=>{
+    el.style.cssText+='opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease,border-color .3s,box-shadow .3s;';
+    observer.observe(el);
+  });
+
+  // Cursor glow effect
+  const cursorGlow=document.createElement('div');
+  cursorGlow.style.cssText='position:fixed;width:300px;height:300px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(0,255,249,0.04),transparent 70%);transform:translate(-50%,-50%);transition:left .1s,top .1s;';
+  document.body.appendChild(cursorGlow);
+  document.addEventListener('mousemove',e=>{
+    cursorGlow.style.left=e.clientX+'px';
+    cursorGlow.style.top=e.clientY+'px';
+  });
+</script>
+</body>
+</html>
